@@ -57,7 +57,6 @@ PRODUCT_COPY_FILES += \
     $(DEVICE_PATH)/configs/init.t482l_mainline.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/hw/init.mt8766.rc \
     $(DEVICE_PATH)/configs/ueventd.t482l_mainline.rc:$(TARGET_COPY_OUT_VENDOR)/etc/ueventd.rc
 
-# Device-specific graphics / security packages
+# Device-specific graphics packages
 PRODUCT_PACKAGES += \
-    android.hardware.keymaster@4.0-service \
     libdrm
