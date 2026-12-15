@@ -1,5 +1,0 @@
-# Device-specific SELinux file contexts for Acer One 8 T4-82L
-/dev/dri/card0          u:object_r:graphics_device:s0
-/dev/dri/renderD128     u:object_r:gpu_device:s0
-/dev/pvrsrvkm           u:object_r:gpu_device:s0
-/dev/dma_heap/system    u:object_r:dmabuf_system_heap_device:s0

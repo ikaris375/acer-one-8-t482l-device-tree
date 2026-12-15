@@ -1,10 +1,3 @@
-#
-# SPDX-FileCopyrightText: The LineageOS Project
-# SPDX-License-Identifier: Apache-2.0
-#
-
-import /vendor/etc/init/hw/init.mainline.rc
-
 on fs
     mount_all /vendor/etc/fstab.${ro.hardware} --early
 
@@ -40,6 +33,8 @@ on boot
     setprop sys.usb.configfs 1
     setprop sys.usb.ffs.aio_compat 1
     setprop sys.usb.controller "musb-hdrc"
+    setprop persist.sys.usb.config adb
+    setprop sys.usb.config adb
 
 on property:ro.debuggable=1 && property:sys.usb.configfs=1
     setprop sys.usb.config adb
