@@ -1,0 +1,22 @@
+[
+  {
+    "repository": "me-cafebabe-aosp-mainline/android_device_mainline_common",
+    "target_path": "device/mainline/common"
+  },
+  {
+    "repository": "me-cafebabe-aosp-mainline/android_hardware_mainline_common",
+    "target_path": "hardware/mainline/common"
+  },
+  {
+    "repository": "me-cafebabe-aosp-mainline/android_vendor_mainline",
+    "target_path": "vendor/mainline"
+  },
+  {
+    "repository": "me-cafebabe-aosp-mainline/android_kernel_mainline_configs",
+    "target_path": "kernel/mainline/configs"
+  },
+  {
+    "repository": "me-cafebabe-aosp-mainline/android_tools_selogger",
+    "target_path": "tools/selogger"
+  }
+]

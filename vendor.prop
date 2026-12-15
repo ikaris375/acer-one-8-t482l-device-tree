@@ -1,0 +1,13 @@
+#
+# SPDX-FileCopyrightText: The LineageOS Project
+# SPDX-License-Identifier: Apache-2.0
+#
+
+ro.hardware.egl=mtk
+ro.hardware.gralloc=mt6761
+ro.hardware.hwcomposer=drm
+ro.opengles.version=196610
+ro.vendor.mediatek.platform=MT6761
+ro.vendor.mediatek.chip_ver=S01
+ro.vendor.wlan.gen=gen4m
+ro.vendor.mtk_f2fs_enable=0
