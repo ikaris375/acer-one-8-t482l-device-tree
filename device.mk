@@ -14,13 +14,15 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/fstab.mt6761:root/fstab.mt8766 \
     $(LOCAL_PATH)/rootdir/etc/fstab.mt6761:$(TARGET_COPY_OUT_RAMDISK)/fstab.mt6761 \
     $(LOCAL_PATH)/rootdir/etc/fstab.mt6761:$(TARGET_COPY_OUT_RAMDISK)/fstab.mt8766 \
+    $(LOCAL_PATH)/rootdir/etc/fstab.mt6761:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.mt6761 \
+    $(LOCAL_PATH)/rootdir/etc/fstab.mt6761:$(TARGET_COPY_OUT_VENDOR)/etc/fstab.mt8766 \
     $(LOCAL_PATH)/rootdir/etc/init.t482l.mainline.rc:$(TARGET_COPY_OUT_VENDOR)/etc/init/init.t482l.mainline.rc
 
 PRODUCT_PACKAGES += \
     android.hardware.keymaster@4.0-service \
     android.hardware.gatekeeper@1.0-service \
     android.hardware.gatekeeper@1.0-impl \
-    android.hardware.health-service.example \
+    android.hardware.health@2.1-service \
     android.hardware.light@2.0-service \
     android.hardware.light@2.0-impl \
     android.hardware.audio.service \
