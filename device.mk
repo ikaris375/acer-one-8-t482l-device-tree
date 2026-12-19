@@ -34,7 +34,10 @@ PRODUCT_PACKAGES += \
     android.hardware.graphics.allocator@2.0-impl \
     android.hardware.graphics.mapper@2.0-impl-2.1 \
     android.hardware.graphics.composer@2.1-service \
-    libdrm \
+    libdrm.vendor \
+    libnl.vendor \
+    android.hardware.drm@1.1.vendor \
+    android.hardware.gnss@2.0.vendor \
     libhidltransport.vendor \
     libhwbinder.vendor \
     android.hardware.drm@1.0.vendor \
