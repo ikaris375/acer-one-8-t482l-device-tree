@@ -1,5 +1,5 @@
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
-$(call inherit-product, vendor/lineage/config/common_full_phone.mk)
+$(call inherit-product, vendor/lineage/config/common_mini_tablet.mk)
 $(call inherit-product, device/acer/t482l/device.mk)
 
 PRODUCT_SOONG_NAMESPACES += vendor/acer/AcerOne8T482L
