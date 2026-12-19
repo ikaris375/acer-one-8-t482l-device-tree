@@ -10,7 +10,6 @@ ro.surface_flinger.supports_background_blur=0
 ro.launcher.blur.appLaunch=0
 persist.sys.sf.disable_blurs=true
 debug.hwui.renderer=skiagl
-ro.hwui.use_vulkan=false
 dalvik.vm.dex2oat-filter=speed-profile
 dalvik.vm.image-dex2oat-filter=speed-profile
 ro.lmk.low=1001
