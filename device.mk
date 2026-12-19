@@ -44,6 +44,10 @@ PRODUCT_PACKAGES += \
     android.hardware.power@1.0.vendor \
     android.hardware.radio@1.2.vendor \
     libdumpstateutil.vendor \
-    libssl.vendor
+    libssl.vendor \
+    libutilscallstack.vendor \
+    android.hardware.drm@1.2.vendor \
+    android.hidl.allocator@1.0.vendor \
+    libladder
 
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
