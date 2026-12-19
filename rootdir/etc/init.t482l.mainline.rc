@@ -5,6 +5,9 @@ on late-fs
     mount_all /vendor/etc/fstab.${ro.hardware} --late
 
 on post-fs
+    # With Rogue enabled, the DSI controller registers on card1.
+    chown system graphics /dev/dri/card1
+    chmod 0660 /dev/dri/card1
     mkdir /dev/usb-ffs 0770 shell shell
     mkdir /dev/usb-ffs/adb 0770 shell shell
     mkdir /config/usb_gadget/g1 0770 shell shell

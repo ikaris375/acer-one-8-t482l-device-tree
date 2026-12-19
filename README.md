@@ -9,3 +9,9 @@ LineageOS 23.0 (Android 16) device tree for Acer One 8 T4-82L (`t482l`) with mai
 - **Kernel:** [`ikaris375/acer-one-8-t482l-mainline-kernel`](https://github.com/ikaris375/acer-one-8-t482l-mainline-kernel) (`main`, Linux `6.5.0-rc3`)
 - **Vendor:** [`ikaris375/acer-t482l-vendor`](https://github.com/ikaris375/acer-t482l-vendor) (`lineage-23.0-mainline`)
 - **Bootloader:** Stock MediaTek LK (`lk.bin`, boot header v2; sets `ro.hardware=mt8766`)
+
+## Partition Layout & Bring-up Notes
+- **Dynamic Partitions (`super`):** Split logical `system`, `vendor`, and `product` partitions inside `main` (`BOARD_MAIN_PARTITION_LIST := system vendor product`, `fstab.mt6761` / `fstab.mt8766`).
+- **DTB:** Single `acer_t482l.dtb` via `BOARD_PREBUILT_DTBIMAGE_DIR`.
+- **Display/GPU:** `mediatek-drm` on `/dev/dri/card1` (when `pvrsrvkm` registers `card0`), `vendor.mediatek.hardware.gpu@1.0::IGraphicExt/default`, `service.sf.prime_shader_cache=0`.
+- **HALs:** Source-built `keymaster@4.0`, `gatekeeper@1.0`, `health` (AIDL), `light@2.0`, `audio@7.0` + `audio.primary.default`, and graphics `allocator@2.0` / `mapper@2.0` / `composer@2.1`; `phone-xhdpi-2048-dalvik-heap.mk` for 2 GB RAM.

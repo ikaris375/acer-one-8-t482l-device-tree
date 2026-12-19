@@ -7,6 +7,8 @@
 # 1 "vendor/mediatek/proprietary/hardware/fstab/mt6761/fstab.in.mt6761" 2
 # 112 "vendor/mediatek/proprietary/hardware/fstab/mt6761/fstab.in.mt6761"
 system /system ext4 ro wait,logical,first_stage_mount
+vendor /vendor ext4 ro wait,logical,first_stage_mount
+product /product ext4 ro wait,logical,first_stage_mount
 # 136 "vendor/mediatek/proprietary/hardware/fstab/mt6761/fstab.in.mt6761"
 /dev/block/platform/bootdevice/by-name/md_udc /metadata ext4 noatime,nosuid,nodev,discard wait,formattable,first_stage_mount
 

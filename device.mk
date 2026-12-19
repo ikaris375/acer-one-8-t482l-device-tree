@@ -1,6 +1,7 @@
 LOCAL_PATH := device/acer/t482l
 
 # Acer One 8 T4-82L device configuration.
+$(call inherit-product, frameworks/native/build/phone-xhdpi-2048-dalvik-heap.mk)
 $(call inherit-product, vendor/acer/AcerOne8T482L/AcerOne8T482L-vendor.mk)
 LOCAL_PATH := device/acer/t482l
 
@@ -17,6 +18,15 @@ PRODUCT_COPY_FILES += \
 
 PRODUCT_PACKAGES += \
     android.hardware.keymaster@4.0-service \
+    android.hardware.gatekeeper@1.0-service \
+    android.hardware.gatekeeper@1.0-impl \
+    android.hardware.health-service.example \
+    android.hardware.light@2.0-service \
+    android.hardware.light@2.0-impl \
+    android.hardware.audio.service \
+    android.hardware.audio@7.0-impl \
+    android.hardware.audio.effect@7.0-impl \
+    audio.primary.default \
     android.hardware.graphics.allocator@2.0-service \
     android.hardware.graphics.allocator@2.0-impl \
     android.hardware.graphics.mapper@2.0-impl-2.1 \
