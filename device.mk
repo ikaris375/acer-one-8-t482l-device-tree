@@ -34,6 +34,13 @@ PRODUCT_PACKAGES += \
     android.hardware.graphics.allocator@2.0-impl \
     android.hardware.graphics.mapper@2.0-impl-2.1 \
     android.hardware.graphics.composer@2.1-service \
-    libdrm
+    libdrm \
+    libhidltransport.vendor \
+    libhwbinder.vendor \
+    android.hardware.drm@1.0.vendor \
+    android.hardware.power@1.0.vendor \
+    android.hardware.radio@1.2.vendor \
+    libdumpstateutil.vendor \
+    libssl.vendor
 
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
