@@ -47,6 +47,9 @@ PRODUCT_PACKAGES += \
     libutilscallstack.vendor \
     android.hardware.drm@1.2.vendor \
     android.hidl.allocator@1.0.vendor \
+    libion.vendor \
+    libprotobuf-cpp-lite.vendor \
+    android.hardware.power-service.example \
     libladder
 
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false

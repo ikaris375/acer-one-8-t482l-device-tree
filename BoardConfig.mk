@@ -39,7 +39,7 @@ BOARD_DTB_OFFSET := 0x07880000
 BOARD_KERNEL_PAGESIZE := 2048
 BOARD_BOOT_HEADER_VERSION := 2
 BOARD_INCLUDE_DTB_IN_BOOTIMG := true
-BOARD_KERNEL_CMDLINE := console=tty0 bootopt=64S3,32N2,64N2 buildvariant=user loglevel=8 clk_ignore_unused maxcpus=4 ramoops.mem_address=0x47c90000 ramoops.mem_size=0xe0000 ramoops.console_size=0x40000 ramoops.pmsg_size=0x10000 ramoops.record_size=0x20000 androidboot.selinux=permissive
+BOARD_KERNEL_CMDLINE := console=tty0 bootopt=64S3,32N2,64N2 buildvariant=user loglevel=8 clk_ignore_unused maxcpus=4 firmware_class.path=/vendor/firmware ramoops.mem_address=0x47c90000 ramoops.mem_size=0xe0000 ramoops.console_size=0x40000 ramoops.pmsg_size=0x10000 ramoops.record_size=0x20000 androidboot.selinux=permissive
 BOARD_MKBOOTIMG_ARGS := --base $(BOARD_KERNEL_BASE) \
     --kernel_offset $(BOARD_KERNEL_OFFSET) \
     --ramdisk_offset $(BOARD_RAMDISK_OFFSET) \
