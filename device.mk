@@ -20,8 +20,7 @@ PRODUCT_COPY_FILES += \
 
 PRODUCT_PACKAGES += \
     android.hardware.keymaster@4.0-service \
-    android.hardware.gatekeeper@1.0-service \
-    android.hardware.gatekeeper@1.0-impl \
+    android.hardware.gatekeeper@1.0-service.software \
     android.hardware.health@2.1-service \
     android.hardware.health@2.1-impl \
     android.hardware.light@2.0-service \
