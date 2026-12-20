@@ -51,6 +51,12 @@ PRODUCT_PACKAGES += \
     libprotobuf-cpp-lite.vendor \
     android.hardware.power-service.example \
     android.hardware.drm-service.clearkey \
+    android.hardware.bluetooth@1.0.vendor \
+    android.hardware.wifi@1.0.vendor \
+    android.hardware.wifi@1.1.vendor \
+    android.hardware.wifi@1.2.vendor \
+    android.hardware.wifi@1.3.vendor \
+    libwifi-system-iface.vendor \
     libladder
 
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
