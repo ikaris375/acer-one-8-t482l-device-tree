@@ -50,6 +50,7 @@ PRODUCT_PACKAGES += \
     libion.vendor \
     libprotobuf-cpp-lite.vendor \
     android.hardware.power-service.example \
+    android.hardware.drm-service.clearkey \
     libladder
 
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
