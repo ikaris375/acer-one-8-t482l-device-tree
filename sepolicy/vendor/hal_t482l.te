@@ -1,0 +1,6 @@
+allow hal_graphics_allocator_default dmabuf_system_heap_device:chr_file rw_file_perms;
+allow hal_graphics_allocator_default gpu_device:chr_file rw_file_perms;
+allow hal_graphics_composer_default gpu_device:chr_file rw_file_perms;
+allow hal_health_default sysfs:file r_file_perms;
+allow hal_wifi_default wmtWifi_device:chr_file rw_file_perms;
+allow hal_bluetooth_default hci_attach_dev:chr_file rw_file_perms;

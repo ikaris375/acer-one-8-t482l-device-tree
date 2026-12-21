@@ -1,0 +1,16 @@
+# GPU / Display / ION
+/dev/dri(/.*)?                                                      u:object_r:gpu_device:s0
+/dev/ion                                                            u:object_r:ion_device:s0
+/dev/dma_heap/system                                                u:object_r:dmabuf_system_heap_device:s0
+
+# MediaTek WMT / Connectivity
+/dev/stpbt                                                          u:object_r:hci_attach_dev:s0
+/dev/stpwmt                                                         u:object_r:stpwmt_device:s0
+/dev/wmtdetect                                                      u:object_r:wmtdetect_device:s0
+/dev/wmtWifi                                                        u:object_r:wmtWifi_device:s0
+
+# Vendor HAL binaries
+/vendor/bin/hw/android\.hardware\.wifi@1\.0-service-lazy-mediatek   u:object_r:hal_wifi_default_exec:s0
+/vendor/bin/hw/android\.hardware\.bluetooth@1\.0-service-mediatek   u:object_r:hal_bluetooth_default_exec:s0
+/vendor/bin/hw/android\.hardware\.gnss@2\.0-service-mediatek        u:object_r:hal_gnss_default_exec:s0
+/vendor/bin/hw/vendor\.mediatek\.hardware\.gpu@1\.0-service         u:object_r:hal_graphics_composer_default_exec:s0
