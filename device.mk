@@ -62,6 +62,7 @@ PRODUCT_PACKAGES += \
     android.hardware.wifi@1.2.vendor \
     android.hardware.wifi@1.3.vendor \
     libwifi-system-iface.vendor \
+    libwifi-hal \
     wpa_supplicant \
     libladder
 
