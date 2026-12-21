@@ -1,5 +1,7 @@
 # GPU / Display
 /dev/dri(/.*)?                                                      u:object_r:gpu_device:s0
+/dev/pvr_sync                                                       u:object_r:gpu_device:s0
+/sys/devices/platform/soc/14014000\.dsi/14014000\.dsi\.0/leds(/.*)? u:object_r:sysfs_leds:s0
 
 # MediaTek WMT / Connectivity
 /dev/stpbt                                                          u:object_r:hci_attach_dev:s0
