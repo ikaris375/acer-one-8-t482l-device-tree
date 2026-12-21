@@ -1,7 +1,5 @@
-# GPU / Display / ION
+# GPU / Display
 /dev/dri(/.*)?                                                      u:object_r:gpu_device:s0
-/dev/ion                                                            u:object_r:ion_device:s0
-/dev/dma_heap/system                                                u:object_r:dmabuf_system_heap_device:s0
 
 # MediaTek WMT / Connectivity
 /dev/stpbt                                                          u:object_r:hci_attach_dev:s0
