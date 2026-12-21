@@ -1,5 +1,4 @@
 persist.sys.usb.config=adb
-ro.adb.secure=0
 service.sf.prime_shader_cache=0
 persist.sys.disable_rescue=true
 ro.launcher.blur.appLaunch=0
