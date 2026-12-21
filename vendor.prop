@@ -1,5 +1,6 @@
 ro.hardware.egl=mtk
 ro.hardware.gralloc=mt6761
+qemu.hw.mainkeys=0
 persist.sys.usb.config=adb
 ro.adb.secure=0
 ro.hardware.hwcomposer=drm

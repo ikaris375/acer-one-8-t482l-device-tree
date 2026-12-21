@@ -8,6 +8,7 @@ LOCAL_PATH := device/acer/t482l
 PRODUCT_CHARACTERISTICS := tablet
 PRODUCT_AAPT_CONFIG := normal large xlarge
 PRODUCT_AAPT_PREF_CONFIG := 213dpi
+DEVICE_PACKAGE_OVERLAYS += $(LOCAL_PATH)/overlay
 
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/fstab.mt6761:root/fstab.mt6761 \
@@ -61,6 +62,7 @@ PRODUCT_PACKAGES += \
     android.hardware.wifi@1.2.vendor \
     android.hardware.wifi@1.3.vendor \
     libwifi-system-iface.vendor \
+    wpa_supplicant \
     libladder
 
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
