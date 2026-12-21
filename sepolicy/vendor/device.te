@@ -1,3 +1,4 @@
 type stpwmt_device, dev_type;
 type wmtdetect_device, dev_type;
 type wmtWifi_device, dev_type;
+type mtk_vendor_block_device, dev_type;

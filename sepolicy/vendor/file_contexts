@@ -1,3 +1,21 @@
+# Block devices
+/dev/block/(platform/bootdevice/)?by-name/userdata                  u:object_r:userdata_block_device:s0
+/dev/block/(platform/bootdevice/)?by-name/md_udc                    u:object_r:metadata_block_device:s0
+/dev/block/(platform/bootdevice/)?by-name/cache                     u:object_r:cache_block_device:s0
+/dev/block/(platform/bootdevice/)?by-name/para                      u:object_r:misc_block_device:s0
+/dev/block/(platform/bootdevice/)?by-name/boot                      u:object_r:boot_block_device:s0
+/dev/block/(platform/bootdevice/)?by-name/recovery                  u:object_r:recovery_block_device:s0
+/dev/block/(platform/bootdevice/)?by-name/super                     u:object_r:super_block_device:s0
+/dev/block/(platform/bootdevice/)?by-name/frp                       u:object_r:frp_block_device:s0
+/dev/block/(platform/bootdevice/)?by-name/dtbo                      u:object_r:dtbo_block_device:s0
+/dev/block/(platform/bootdevice/)?by-name/protect1                  u:object_r:mtk_vendor_block_device:s0
+/dev/block/(platform/bootdevice/)?by-name/protect2                  u:object_r:mtk_vendor_block_device:s0
+/dev/block/(platform/bootdevice/)?by-name/nvdata                    u:object_r:mtk_vendor_block_device:s0
+/dev/block/(platform/bootdevice/)?by-name/nvcfg                     u:object_r:mtk_vendor_block_device:s0
+/dev/block/(platform/bootdevice/)?by-name/persist                   u:object_r:mtk_vendor_block_device:s0
+/dev/block/(platform/bootdevice/)?by-name/nvram                     u:object_r:mtk_vendor_block_device:s0
+/dev/block/(platform/bootdevice/)?by-name/proinfo                   u:object_r:mtk_vendor_block_device:s0
+
 # GPU / Display
 /dev/dri(/.*)?                                                      u:object_r:gpu_device:s0
 /dev/pvr_sync                                                       u:object_r:gpu_device:s0
