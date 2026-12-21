@@ -5,6 +5,21 @@ allow hal_health_default sysfs:file r_file_perms;
 allow hal_wifi_default wmtWifi_device:chr_file rw_file_perms;
 allow hal_bluetooth_default hci_attach_dev:chr_file rw_file_perms;
 
-# Gralloc tmpfs buffer sharing & WMT kernel firmware search
+# Gralloc tmpfs buffer sharing, ion_device, vndbinder, & WMT kernel firmware search
 allow { appdomain surfaceflinger hal_graphics_composer_default mediaswcodec system_server } hal_graphics_allocator_default_tmpfs:file { read write getattr map };
+allow { appdomain -isolated_app_all surfaceflinger system_server mediaswcodec hal_graphics_allocator_default hal_graphics_composer_default } ion_device:chr_file rw_file_perms;
+allow { hal_graphics_composer_default hal_gnss_default } vndbinder_device:chr_file rw_file_perms;
+allow hal_bluetooth_default mnt_vendor_file:dir search;
 allow kernel wifi_data_file:dir search;
+allow kernel vendor_file:file r_file_perms;
+
+# MediaTek vendor daemons (wmt_loader, wmt_launcher, wlan_assistant, nvram, thermal)
+type mtk_hal_t482l, domain;
+type mtk_hal_t482l_exec, exec_type, vendor_file_type, file_type;
+init_daemon_domain(mtk_hal_t482l)
+vndbinder_use(mtk_hal_t482l)
+allow mtk_hal_t482l { wmtdetect_device stpwmt_device }:chr_file rw_file_perms;
+allow mtk_hal_t482l self:netlink_route_socket create_socket_perms_no_ioctl;
+allow mtk_hal_t482l self:netlink_generic_socket create_socket_perms_no_ioctl;
+allow mtk_hal_t482l mnt_vendor_file:dir search;
+allow mtk_hal_t482l sysfs:file r_file_perms;
