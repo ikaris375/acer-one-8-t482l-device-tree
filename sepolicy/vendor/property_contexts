@@ -1,1 +1,2 @@
-vendor.connsys.driver.ready    u:object_r:mtk_connsys_prop:s0
+vendor.connsys.                              u:object_r:mtk_connsys_prop:s0
+persist.vendor.connsys.                      u:object_r:mtk_connsys_prop:s0

@@ -1,1 +1,2 @@
 vendor.mediatek.hardware.gpu::IGraphicExt    u:object_r:mtk_gpu_hwservice:s0
+vendor.mediatek.hardware.nvram::INvram       u:object_r:mtk_nvram_hwservice:s0
