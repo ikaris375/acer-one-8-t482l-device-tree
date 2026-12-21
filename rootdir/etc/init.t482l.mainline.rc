@@ -55,7 +55,6 @@ on boot
     setprop sys.usb.configfs 1
     setprop sys.usb.ffs.aio_compat 1
     setprop sys.usb.controller "musb-hdrc"
-    setprop persist.sys.usb.config adb
     setprop sys.usb.config adb
 
 on property:ro.debuggable=1 && property:sys.usb.configfs=1

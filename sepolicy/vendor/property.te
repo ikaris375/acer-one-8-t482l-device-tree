@@ -1,1 +1,2 @@
 vendor_internal_prop(mtk_connsys_prop)
+vendor_internal_prop(mtk_nvram_prop)
