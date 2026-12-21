@@ -22,6 +22,12 @@ type mtk_hal_t482l, domain;
 type mtk_hal_t482l_exec, exec_type, vendor_file_type, file_type;
 init_daemon_domain(mtk_hal_t482l)
 vndbinder_use(mtk_hal_t482l)
+hwbinder_use(mtk_hal_t482l)
+get_prop(mtk_hal_t482l, hwservicemanager_prop)
+set_prop(mtk_hal_t482l, mtk_connsys_prop)
+get_prop({ hal_wifi_default hal_bluetooth_default }, mtk_connsys_prop)
+add_hwservice(hal_graphics_composer_default, mtk_gpu_hwservice)
+allow hal_graphics_composer_default mtk_gpu_hwservice:hwservice_manager find;
 allow mtk_hal_t482l { wmtdetect_device stpwmt_device }:chr_file rw_file_perms;
 allow mtk_hal_t482l mtk_vendor_block_device:blk_file rw_file_perms;
 allow mtk_hal_t482l self:netlink_route_socket create_socket_perms_no_ioctl;
