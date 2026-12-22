@@ -20,9 +20,10 @@
 # Vendor persistent data
 /mnt/vendor/nvdata(/.*)?                                            u:object_r:nvdata_file:s0
 
-# GPU / Display
+# GPU / Display / VideoCodec
 /dev/dri(/.*)?                                                      u:object_r:gpu_device:s0
 /dev/pvr_sync                                                       u:object_r:gpu_device:s0
+/dev/Vcodec2?                                                       u:object_r:video_device:s0
 /sys/devices/platform/soc/14014000\.dsi/14014000\.dsi\.0/leds(/.*)? u:object_r:sysfs_leds:s0
 /vendor/lib(64)?/egl/libEGL_mtk\.so                                 u:object_r:same_process_hal_file:s0
 /vendor/lib(64)?/egl/libGLESv1_CM_mtk\.so                           u:object_r:same_process_hal_file:s0
