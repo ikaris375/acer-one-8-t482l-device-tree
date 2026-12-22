@@ -6,10 +6,14 @@ allow hal_wifi_default wmtWifi_device:chr_file rw_file_perms;
 allow hal_bluetooth_default hci_attach_dev:chr_file rw_file_perms;
 
 # Gralloc tmpfs buffer sharing, ion_device, vndbinder, & WMT kernel firmware search
+typeattribute hal_graphics_allocator_default_tmpfs mlstrustedobject;
 allow { appdomain bootanim surfaceflinger hal_graphics_composer_default mediaswcodec system_server } hal_graphics_allocator_default_tmpfs:file { read write getattr map };
 allow { appdomain -isolated_app_all bootanim surfaceflinger system_server mediaswcodec hal_graphics_allocator_default hal_graphics_composer_default } ion_device:chr_file rw_file_perms;
 allow { hal_graphics_composer_default hal_gnss_default } vndbinder_device:chr_file rw_file_perms;
 allow hal_bluetooth_default mnt_vendor_file:dir search;
+allow hal_bluetooth_default nvdata_file:dir r_dir_perms;
+allow hal_bluetooth_default nvdata_file:file r_file_perms;
+dontaudit hal_bluetooth_default gsi_metadata_file:dir search;
 allow kernel wifi_data_file:dir search;
 allow kernel vendor_file:file r_file_perms;
 
@@ -27,6 +31,7 @@ hwbinder_use(mtk_hal_t482l)
 get_prop(mtk_hal_t482l, hwservicemanager_prop)
 set_prop(mtk_hal_t482l, mtk_connsys_prop)
 set_prop(mtk_hal_t482l, mtk_nvram_prop)
+get_prop(hal_bluetooth_default, mtk_nvram_prop)
 get_prop({ hal_wifi_default hal_bluetooth_default hal_gnss_default }, mtk_connsys_prop)
 add_hwservice(hal_graphics_composer_default, mtk_gpu_hwservice)
 allow hal_graphics_composer_default mtk_gpu_hwservice:hwservice_manager find;
