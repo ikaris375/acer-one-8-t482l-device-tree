@@ -67,6 +67,7 @@
 /dev/wmtWifi                                                        u:object_r:wmtWifi_device:s0
 /dev/flashlight                                                     u:object_r:camera_device:s0
 /dev/kd_camera_hw                                                   u:object_r:camera_device:s0
+/dev/camera-isp                                                     u:object_r:camera_device:s0
 
 # Vendor HAL binaries
 /vendor/bin/hw/android\.hardware\.wifi@1\.0-service-lazy-mediatek   u:object_r:hal_wifi_default_exec:s0
