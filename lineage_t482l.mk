@@ -1,3 +1,5 @@
+WITH_ADB_INSECURE := true
+
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 $(call inherit-product, vendor/lineage/config/common_mini_tablet.mk)
 $(call inherit-product, device/acer/t482l/device.mk)
