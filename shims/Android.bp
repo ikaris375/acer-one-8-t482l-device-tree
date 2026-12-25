@@ -1,0 +1,9 @@
+cc_library_shared {
+    name: "libcam_propertymap_shim",
+    vendor: true,
+    compile_multilib: "both",
+    srcs: ["PropertyMap.cpp"],
+    shared_libs: [
+        "libutils",
+    ],
+}

@@ -71,6 +71,7 @@ PRODUCT_PACKAGES += \
     android.hardware.camera.device@3.2.vendor \
     android.hardware.camera.common@1.0.vendor \
     android.hardware.camera.metadata@3.2.vendor \
+    libcam_propertymap_shim \
     libladder
 
 PRODUCT_OTA_ENFORCE_VINTF_KERNEL_REQUIREMENTS := false
