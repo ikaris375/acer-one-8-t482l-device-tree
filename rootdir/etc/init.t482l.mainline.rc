@@ -1,5 +1,6 @@
 on early-init
     write /sys/module/firmware_class/parameters/path /vendor/firmware
+    write /sys/module/wmt_drv/parameters/wmt_enable 1
 
 on fs
     mount_all /vendor/etc/fstab.${ro.hardware} --early

@@ -2,7 +2,10 @@ cc_library_shared {
     name: "libcam_propertymap_shim",
     vendor: true,
     compile_multilib: "both",
-    srcs: ["PropertyMap.cpp"],
+    srcs: [
+        "PropertyMap.cpp",
+        "unwind_stubs.cpp",
+    ],
     shared_libs: [
         "libutils",
     ],
