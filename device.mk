@@ -71,6 +71,9 @@ PRODUCT_PACKAGES += \
     android.hardware.camera.device@3.2.vendor \
     android.hardware.camera.common@1.0.vendor \
     android.hardware.camera.metadata@3.2.vendor \
+    libcamera_metadata.vendor \
+    android.hardware.audio.common@5.0.vendor \
+    android.hardware.bluetooth.audio@2.0.vendor \
     libcam_propertymap_shim \
     libladder
 
