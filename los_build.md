@@ -6,10 +6,10 @@ Last updated: 2026-12-30
 
 ## Current bring-up state (2026-12-30)
 
-- **Latest server build** — The v41 rebuild completed at 2026-12-30 15:48:25 UTC. [Download lineage-23.0-20261230-UNOFFICIAL-t482l.zip](https://gofile.io/d/IAQClPSb) (951 MiB). SHA-256 `2a0f4104e751413913de4c3f310974bea8ff09d11f378b32ad34e6af7e0a1461`. The tablet reached Setup Wizard but failed to wake during setup. A forced reboot returned it to TWRP.
+- **Latest verified ZIP at v42 launch** — The v41 rebuild completed at 2026-12-30 15:48:25 UTC. [Download lineage-23.0-20261230-UNOFFICIAL-t482l.zip](https://gofile.io/d/IAQClPSb) (951 MiB). SHA-256 `2a0f4104e751413913de4c3f310974bea8ff09d11f378b32ad34e6af7e0a1461`. The tablet reached Setup Wizard but failed to wake during setup. A forced reboot returned it to TWRP.
 - **Original server build (`v41`, `2026-12-26T22:49Z`):** [lineage-23.0-20261226-UNOFFICIAL-t482l-v41.zip](file:///run/media/ikaris/Workspace/acer-t482l/los_build/artifacts/lineage-23.0-20261226-UNOFFICIAL-t482l-v41.zip) (`951M`, SHA-256 `0163fdbbaa6b169f3944176e8451bd187cba2e08844abe8af36672b352237dbb`), verified in `los_build/artifacts/`. Includes `axi.c` `ioremap()` for CONNSYS PDMA rings (`f3ffda651`), `libcamera_metadata.vendor` + `bluetooth.audio@2.0` deps (`ed54809`), and `camera.provider@2.4-impl-mediatek.so` + `bluetooth.audio@2.0-impl-mediatek.so` (`55c520b`). Sideload was cancelled right after starting; tablet was left in TWRP with `pstore` cleared and `expdb` zeroed.
 - **Verified on tablet (`v39`/`v40`):** Booted cleanly to `QuickstepLauncher` (`Permissive`, `0` crashes), `mt6370` IRQ 18 fixed (`0` interrupts via `IRQ_TYPE_EDGE_FALLING`), `s2idle` sleeps cleanly for 61–65s (`11016000.i2c` `resume_noirq` fixed), and `mtk-flashlight` registered (`white:flash-1`).
-- **v42 investigation** — Both v40 and the v41 rebuild stop at `rfkill0` during early resume. Wi-Fi parent ordering is the leading explanation. No fix has been applied or tested.
+- **v42 build started** — Kernel `deb6778aa` registers CONNAC before the AXI wiphy. Both driver objects compiled. Full ROM verification and tablet testing remain pending.
 - **Open / pending verification on `v41`+:** CONNSYS Wi-Fi stability with `axi.c` `ioremap()`, RX `CHECKSUM_NONE` TLS stability, Camera (`camerahalserver` `Number of camera devices: 0`) / Torch, WPA3-SAE, and Sensors (`devInitCheck : -19`).
 
 ## Historical bring-up state (2026-12-20)
@@ -51,7 +51,7 @@ Last updated: 2026-12-30
 1. **Vendor Tree**: `ikaris375/acer-t482l-vendor` (`lineage-23.0-mainline`, `55c520b` / `dfebbb3`) — **Done**
 2. **Source Sync**: `repo init` (`lineage-23.0`) + `local_manifests` + `repo sync -c -j16 --no-tags` in `/home/chosu/ikaris/rom` (`sync_20261227_012000`) — **Done**
 3. **Device Tree (`device/acer/t482l`)**: Ported to LOS 23.0 + Linux 6.5 (`ed54809`) — **Done**
-4. **Build and validate** — The December 30 v41 rebuild booted into setup and reproduced the resume hang. Next, correct Wi-Fi device ordering, rebuild v42 and test repeated sleep/wake cycles.
+4. **Build and validate** — The v41 rebuild reproduced the resume hang. Verify the v42 ZIP and boot image, then test repeated sleep/wake cycles during setup and with Wi-Fi enabled.
 
 ---
 
@@ -924,3 +924,11 @@ The tester reported that the tablet reached Setup Wizard, went to sleep and woul
 This matches the v40 stopping point. The trace supports a Wi-Fi dependency deadlock but does not directly show the blocked stacks. Earlier `CONNAC` firmware requests for `wifi.cfg`, `mtsoc1_0_patch_e1_hdr.bin` and `txpowerctrl.cfg` returned -2 around 262 seconds. Investigate those separately. Their role in the hang is unproven.
 
 **v42 validation plan** — Preserve suspend and the PM trace markers. Build the driver and full ROM with `rbe_auto`, verify `USE_RBE=1` and run `breakfast t482l userdebug` followed by `mka bacon -j150`. Verify the ZIP and checksums before testing. Repeat sleep and wake during setup and with Wi-Fi connected. Check that both dependency waits finish, `pm_noirq_all_done` and `suspend exit` appear, the display responds and Wi-Fi reconnects. No v42 build or device result yet.
+
+### 2026-12-30 — v42 Wi-Fi resume change and ROM build launch
+
+- Kernel `deb6778aa` registers CONNAC and sets the AXI wiphy parent before `wiphy_register()` creates the rfkill child. The driver binds after wireless setup. The parent persists across Wi-Fi power cycles. The intended resume order is `CONNAC → phy0 → rfkill0`. Async PM, s2idle and the noirq trace markers remain enabled.
+- Both `gl_init.o` and `hif/axi/axi.o` compiled for arm64 using the ROM toolchain. Existing warnings covered a macro redefinition, an unused variable and switch fallthrough. The patch passed `git diff --check` and `scripts/checkpatch.pl --no-tree --no-signoff`.
+- Started the full incremental `lineage_t482l-userdebug` build at 16:21:41 UTC in tmux session `los_v42`. Inputs were device `635a3a2`, vendor `01f4d46`, kernel `deb6778aa` and manifest `2a46cce`. Ran `rbe_auto "$HOME/rom"`, confirmed `USE_RBE=1` and 150 jobs, then ran `breakfast t482l userdebug` and `mka bacon -j150`. Log at `~/runs/t482l/20261230-162141-4izy/build.log`.
+- At launch, the full build and hardware results were pending. Verify the new ZIP, boot image and checksums before flashing. Confirm both dependency waits finish, `pm_noirq_all_done` and `suspend exit` appear, the screen wakes and Wi-Fi survives repeated suspend and radio on/off cycles.
+- The v41 ZIP, boot image and vendor image were copied to `~/runs/t482l/v41/` and verified against the original SHA-256 list. The same-day ROM filename alone cannot distinguish the two builds.
