@@ -6,10 +6,11 @@ Last updated: 2026-12-30
 
 ## Current bring-up state (2026-12-30)
 
-- **Latest verified ZIP at v42 launch** — The v41 rebuild completed at 2026-12-30 15:48:25 UTC. [Download lineage-23.0-20261230-UNOFFICIAL-t482l.zip](https://gofile.io/d/IAQClPSb) (951 MiB). SHA-256 `2a0f4104e751413913de4c3f310974bea8ff09d11f378b32ad34e6af7e0a1461`. The tablet reached Setup Wizard but failed to wake during setup. A forced reboot returned it to TWRP.
+- **v42 built, download blocked** — The ROM passed server checks. The tester could not download the GoFile copy. Hardware validation is pending. See the v42 completion entry for the archive path and checksum.
+- **Previous v41 rebuild** — The v41 rebuild completed at 2026-12-30 15:48:25 UTC. [Download lineage-23.0-20261230-UNOFFICIAL-t482l.zip](https://gofile.io/d/IAQClPSb) (951 MiB). SHA-256 `2a0f4104e751413913de4c3f310974bea8ff09d11f378b32ad34e6af7e0a1461`. The tablet reached Setup Wizard but failed to wake during setup. A forced reboot returned it to TWRP.
 - **Original server build (`v41`, `2026-12-26T22:49Z`):** [lineage-23.0-20261226-UNOFFICIAL-t482l-v41.zip](file:///run/media/ikaris/Workspace/acer-t482l/los_build/artifacts/lineage-23.0-20261226-UNOFFICIAL-t482l-v41.zip) (`951M`, SHA-256 `0163fdbbaa6b169f3944176e8451bd187cba2e08844abe8af36672b352237dbb`), verified in `los_build/artifacts/`. Includes `axi.c` `ioremap()` for CONNSYS PDMA rings (`f3ffda651`), `libcamera_metadata.vendor` + `bluetooth.audio@2.0` deps (`ed54809`), and `camera.provider@2.4-impl-mediatek.so` + `bluetooth.audio@2.0-impl-mediatek.so` (`55c520b`). Sideload was cancelled right after starting; tablet was left in TWRP with `pstore` cleared and `expdb` zeroed.
 - **Verified on tablet (`v39`/`v40`):** Booted cleanly to `QuickstepLauncher` (`Permissive`, `0` crashes), `mt6370` IRQ 18 fixed (`0` interrupts via `IRQ_TYPE_EDGE_FALLING`), `s2idle` sleeps cleanly for 61–65s (`11016000.i2c` `resume_noirq` fixed), and `mtk-flashlight` registered (`white:flash-1`).
-- **v42 build started** — Kernel `deb6778aa` registers CONNAC before the AXI wiphy. Both driver objects compiled. Full ROM verification and tablet testing remain pending.
+- **v42 kernel** — Kernel `deb6778aa` registers CONNAC before the AXI wiphy. The packaged kernel matches the build output. The resume change still needs tablet testing.
 - **Open / pending verification on `v41`+:** CONNSYS Wi-Fi stability with `axi.c` `ioremap()`, RX `CHECKSUM_NONE` TLS stability, Camera (`camerahalserver` `Number of camera devices: 0`) / Torch, WPA3-SAE, and Sensors (`devInitCheck : -19`).
 
 ## Historical bring-up state (2026-12-20)
@@ -51,7 +52,7 @@ Last updated: 2026-12-30
 1. **Vendor Tree**: `ikaris375/acer-t482l-vendor` (`lineage-23.0-mainline`, `55c520b` / `dfebbb3`) — **Done**
 2. **Source Sync**: `repo init` (`lineage-23.0`) + `local_manifests` + `repo sync -c -j16 --no-tags` in `/home/chosu/ikaris/rom` (`sync_20261227_012000`) — **Done**
 3. **Device Tree (`device/acer/t482l`)**: Ported to LOS 23.0 + Linux 6.5 (`ed54809`) — **Done**
-4. **Build and validate** — The v41 rebuild reproduced the resume hang. Verify the v42 ZIP and boot image, then test repeated sleep/wake cycles during setup and with Wi-Fi enabled.
+4. **Build and validate** — The v41 rebuild reproduced the resume hang. Transfer v42, verify the local ZIP against the server SHA-256, then test repeated sleep/wake cycles during setup and with Wi-Fi enabled.
 
 ---
 
@@ -923,7 +924,7 @@ The tester reported that the tablet reached Setup Wizard, went to sleep and woul
 
 This matches the v40 stopping point. The trace supports a Wi-Fi dependency deadlock but does not directly show the blocked stacks. Earlier `CONNAC` firmware requests for `wifi.cfg`, `mtsoc1_0_patch_e1_hdr.bin` and `txpowerctrl.cfg` returned -2 around 262 seconds. Investigate those separately. Their role in the hang is unproven.
 
-**v42 validation plan** — Preserve suspend and the PM trace markers. Build the driver and full ROM with `rbe_auto`, verify `USE_RBE=1` and run `breakfast t482l userdebug` followed by `mka bacon -j150`. Verify the ZIP and checksums before testing. Repeat sleep and wake during setup and with Wi-Fi connected. Check that both dependency waits finish, `pm_noirq_all_done` and `suspend exit` appear, the display responds and Wi-Fi reconnects. No v42 build or device result yet.
+**v42 validation plan** — Preserve suspend and the PM trace markers. Build the driver and full ROM with `rbe_auto`, verify `USE_RBE=1` and run `breakfast t482l userdebug` followed by `mka bacon -j150`. Verify the ZIP and checksums before testing. Repeat sleep and wake during setup and with Wi-Fi connected. Check that both dependency waits finish, `pm_noirq_all_done` and `suspend exit` appear, the display responds and Wi-Fi reconnects.
 
 ### 2026-12-30 — v42 Wi-Fi resume change and ROM build launch
 
@@ -932,3 +933,12 @@ This matches the v40 stopping point. The trace supports a Wi-Fi dependency deadl
 - Started the full incremental `lineage_t482l-userdebug` build at 16:21:41 UTC in tmux session `los_v42`. Inputs were device `635a3a2`, vendor `01f4d46`, kernel `deb6778aa` and manifest `2a46cce`. Ran `rbe_auto "$HOME/rom"`, confirmed `USE_RBE=1` and 150 jobs, then ran `breakfast t482l userdebug` and `mka bacon -j150`. Log at `~/runs/t482l/20261230-162141-4izy/build.log`.
 - At launch, the full build and hardware results were pending. Verify the new ZIP, boot image and checksums before flashing. Confirm both dependency waits finish, `pm_noirq_all_done` and `suspend exit` appear, the screen wakes and Wi-Fi survives repeated suspend and radio on/off cycles.
 - The v41 ZIP, boot image and vendor image were copied to `~/runs/t482l/v41/` and verified against the original SHA-256 list. The same-day ROM filename alone cannot distinguish the two builds.
+
+### 2026-12-30 — v42 build completed, download blocked
+
+- The incremental build finished successfully at 16:27:32 UTC (exit 0). The build tool reported 5m 30s. RBE was enabled and reported 0 B transferred in either direction.
+- The ZIP passed `unzip -tq`. The ZIP, standalone boot image and vendor image passed the checks in `~/runs/t482l/20261230-162141-4izy/SHA256SUMS`. The archived copy uses a v42 suffix to distinguish it from the same-day v41 build.
+- Server archive `~/runs/t482l/v42/lineage-23.0-20261230-UNOFFICIAL-t482l-v42.zip` (996,367,794 bytes). SHA-256 `ca36716127340fc5a86eed559c541fda60a5806551233a15206d77c8df0f17e5`. The archive directory also contains `SHA256SUMS`.
+- The packaged and standalone boot images have different SHA-256 values and ramdisk sizes (1,827,976 and 1,828,060 bytes respectively). Both contain the exact 12,790,872-byte v42 kernel at offset 2048, SHA-256 `c9ee7b876090f7d411b67e7dd9163889da358d8e5e4cdc5559fdc95c213b76f0`. The archived v41 boot image contains a different kernel.
+- [GoFile upload](https://gofile.io/d/Ad9EvRfB) reported the same byte count and MD5 (`738a3c61660de856ea846fcd646f1a1f`) as the archive. The tester reported that the download failed. The landing page returned HTTP 200 from the server. File retrieval remains unverified and the cause is unknown.
+- Next, transfer the archived ZIP and verify its SHA-256 locally before TWRP sideload. No v42 flash or boot has been confirmed. Test repeated sleep and wake during setup, Wi-Fi reconnection and the PM completion markers listed above.
