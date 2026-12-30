@@ -6,10 +6,10 @@ Last updated: 2026-12-30
 
 ## Current bring-up state (2026-12-30)
 
-- **Latest server build** — The v41 rebuild completed at 2026-12-30 15:48:25 UTC. [Download lineage-23.0-20261230-UNOFFICIAL-t482l.zip](https://gofile.io/d/IAQClPSb) (951 MiB). SHA-256 `2a0f4104e751413913de4c3f310974bea8ff09d11f378b32ad34e6af7e0a1461`. Tablet testing remains pending.
+- **Latest server build** — The v41 rebuild completed at 2026-12-30 15:48:25 UTC. [Download lineage-23.0-20261230-UNOFFICIAL-t482l.zip](https://gofile.io/d/IAQClPSb) (951 MiB). SHA-256 `2a0f4104e751413913de4c3f310974bea8ff09d11f378b32ad34e6af7e0a1461`. The tablet reached Setup Wizard but failed to wake during setup. A forced reboot returned it to TWRP.
 - **Original server build (`v41`, `2026-12-26T22:49Z`):** [lineage-23.0-20261226-UNOFFICIAL-t482l-v41.zip](file:///run/media/ikaris/Workspace/acer-t482l/los_build/artifacts/lineage-23.0-20261226-UNOFFICIAL-t482l-v41.zip) (`951M`, SHA-256 `0163fdbbaa6b169f3944176e8451bd187cba2e08844abe8af36672b352237dbb`), verified in `los_build/artifacts/`. Includes `axi.c` `ioremap()` for CONNSYS PDMA rings (`f3ffda651`), `libcamera_metadata.vendor` + `bluetooth.audio@2.0` deps (`ed54809`), and `camera.provider@2.4-impl-mediatek.so` + `bluetooth.audio@2.0-impl-mediatek.so` (`55c520b`). Sideload was cancelled right after starting; tablet was left in TWRP with `pstore` cleared and `expdb` zeroed.
 - **Verified on tablet (`v39`/`v40`):** Booted cleanly to `QuickstepLauncher` (`Permissive`, `0` crashes), `mt6370` IRQ 18 fixed (`0` interrupts via `IRQ_TYPE_EDGE_FALLING`), `s2idle` sleeps cleanly for 61–65s (`11016000.i2c` `resume_noirq` fixed), and `mtk-flashlight` registered (`white:flash-1`).
-- **Identified `v42` fix (`s2idle` resume deadlock):** `logs/v40-sleep-pstore/` pinpointed the `dpm_noirq_resume_devices()` deadlock to `phy0` (`async=1`) / `rfkill0` (`async=0`) vs `CONNAC` in `dpm_list` (caused by `wiphy_register()` before `set_wiphy_dev()` in `gen4m/os/linux/gl_init.c`).
+- **v42 investigation** — Both v40 and the v41 rebuild stop at `rfkill0` during early resume. Wi-Fi parent ordering is the leading explanation. No fix has been applied or tested.
 - **Open / pending verification on `v41`+:** CONNSYS Wi-Fi stability with `axi.c` `ioremap()`, RX `CHECKSUM_NONE` TLS stability, Camera (`camerahalserver` `Number of camera devices: 0`) / Torch, WPA3-SAE, and Sensors (`devInitCheck : -19`).
 
 ## Historical bring-up state (2026-12-20)
@@ -51,7 +51,7 @@ Last updated: 2026-12-30
 1. **Vendor Tree**: `ikaris375/acer-t482l-vendor` (`lineage-23.0-mainline`, `55c520b` / `dfebbb3`) — **Done**
 2. **Source Sync**: `repo init` (`lineage-23.0`) + `local_manifests` + `repo sync -c -j16 --no-tags` in `/home/chosu/ikaris/rom` (`sync_20261227_012000`) — **Done**
 3. **Device Tree (`device/acer/t482l`)**: Ported to LOS 23.0 + Linux 6.5 (`ed54809`) — **Done**
-4. **Build and validate** — The December 30 v41 rebuild passed ZIP and checksum checks. Next, verify the local download, test v41 on the tablet and address the v42 Wi-Fi resume deadlock.
+4. **Build and validate** — The December 30 v41 rebuild booted into setup and reproduced the resume hang. Next, correct Wi-Fi device ordering, rebuild v42 and test repeated sleep/wake cycles.
 
 ---
 
@@ -899,10 +899,28 @@ Last updated: 2026-12-30
 - Built `lineage_t482l` userdebug in `~/rom` with device 3e5a12e, vendor 01f4d46, kernel 0044f1744 and manifest 2a46cce. The v42 suspend/resume change remains pending.
 - The first full run stopped at 91% while building Image.gz. An empty file at `~/.cache/ccache` prevented ccache from creating its temporary directory. Backed up the file and created a real directory there after nsjail rejected a symlink.
 - Resumed incrementally with `rbe_auto "$HOME/rom"`, verified USE_RBE=1, then ran `breakfast t482l userdebug` and `mka bacon -j150`. The retry finished in 13m 39s with 1,868 remote executions and exit code 0. Logs and checksums are in `~/runs/t482l/20261230-153429-8UCy/`.
-- The ZIP passed `unzip -tq`. All three SHA-256 checks passed. GoFile reported the same size (996,345,010 bytes) and MD5 as the server ZIP. Local download, TWRP sideload and boot have not been confirmed.
+- The ZIP passed `unzip -tq`. All three SHA-256 checks passed. GoFile reported the same size (996,345,010 bytes) and MD5 as the server ZIP. The tablet test is recorded below.
 
 ```text
 2a0f4104e751413913de4c3f310974bea8ff09d11f378b32ad34e6af7e0a1461  lineage-23.0-20261230-UNOFFICIAL-t482l.zip
 bf18fd5a072a5b12956daed28cd1f48f345829aeb9bea2c6de14843c92a7c5e3  boot.img
 2850f4176a629bf97e33a68520d5b4cd8ab8a5887b8ad56a0467b1850e65c491  vendor.img
 ```
+
+### 2026-12-30 — v41 rebuild hangs on wake during setup
+
+The tester reported that the tablet reached Setup Wizard, went to sleep and would not wake. A forced reboot returned it to TWRP. The local capture under `los_build/logs/v41-rebuild-sleep/` includes recovery dmesg, recovery.log and two pstore records (426,179 bytes combined). `console-ramoops` shows a recovery reboot on Linux 4.9.190+. The Android trace is in `pstore/console-ramoops-2`. Use `grep -a` to read it. The observations below come from the supplied excerpts.
+
+| Kernel time (s) | Observation |
+| --- | --- |
+| 394.880265–395.095663 | First s2idle request entered and exited. |
+| 395.320862 | Second suspend request started. |
+| 395.647436 | Devices finished noirq suspend and the system entered idle. |
+| 411.168129–411.168345 | PMIC EINT144, wake IRQ 159 and active source `[timerfd]` were logged. Resume began after about 15.52 seconds idle. |
+| 411.168508 | `pm_noirq_in: phy0 async=1` appeared without a matching `pm_noirq_sup`. |
+| 411.171318–411.173278 | `11016000.i2c` returned 0. `18000000.wifi` and `mediatek-drm.1.auto` passed their dependency waits. |
+| 411.174066 | Last recorded line was `pm_noirq_in: rfkill0 async=0`. No matching `pm_noirq_sup`, `pm_noirq_all_done` or second suspend exit was captured. |
+
+This matches the v40 stopping point. The trace supports a Wi-Fi dependency deadlock but does not directly show the blocked stacks. Earlier `CONNAC` firmware requests for `wifi.cfg`, `mtsoc1_0_patch_e1_hdr.bin` and `txpowerctrl.cfg` returned -2 around 262 seconds. Investigate those separately. Their role in the hang is unproven.
+
+**v42 validation plan** — Preserve suspend and the PM trace markers. Build the driver and full ROM with `rbe_auto`, verify `USE_RBE=1` and run `breakfast t482l userdebug` followed by `mka bacon -j150`. Verify the ZIP and checksums before testing. Repeat sleep and wake during setup and with Wi-Fi connected. Check that both dependency waits finish, `pm_noirq_all_done` and `suspend exit` appear, the display responds and Wi-Fi reconnects. No v42 build or device result yet.
