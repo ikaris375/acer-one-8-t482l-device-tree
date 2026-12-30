@@ -6,7 +6,8 @@ Last updated: 2026-12-30
 
 ## Current bring-up state (2026-12-30)
 
-- **Latest server build (`v41`, `2026-12-26T22:49Z`):** [lineage-23.0-20261226-UNOFFICIAL-t482l-v41.zip](file:///run/media/ikaris/Workspace/acer-t482l/los_build/artifacts/lineage-23.0-20261226-UNOFFICIAL-t482l-v41.zip) (`951M`, SHA-256 `0163fdbbaa6b169f3944176e8451bd187cba2e08844abe8af36672b352237dbb`), verified in `los_build/artifacts/`. Includes `axi.c` `ioremap()` for CONNSYS PDMA rings (`f3ffda651`), `libcamera_metadata.vendor` + `bluetooth.audio@2.0` deps (`ed54809`), and `camera.provider@2.4-impl-mediatek.so` + `bluetooth.audio@2.0-impl-mediatek.so` (`55c520b`). Sideload was cancelled right after starting; tablet is in TWRP with `pstore` cleared and `expdb` zeroed.
+- **Latest server build** — The v41 rebuild completed at 2026-12-30 15:48:25 UTC. [Download lineage-23.0-20261230-UNOFFICIAL-t482l.zip](https://gofile.io/d/IAQClPSb) (951 MiB). SHA-256 `2a0f4104e751413913de4c3f310974bea8ff09d11f378b32ad34e6af7e0a1461`. Tablet testing remains pending.
+- **Original server build (`v41`, `2026-12-26T22:49Z`):** [lineage-23.0-20261226-UNOFFICIAL-t482l-v41.zip](file:///run/media/ikaris/Workspace/acer-t482l/los_build/artifacts/lineage-23.0-20261226-UNOFFICIAL-t482l-v41.zip) (`951M`, SHA-256 `0163fdbbaa6b169f3944176e8451bd187cba2e08844abe8af36672b352237dbb`), verified in `los_build/artifacts/`. Includes `axi.c` `ioremap()` for CONNSYS PDMA rings (`f3ffda651`), `libcamera_metadata.vendor` + `bluetooth.audio@2.0` deps (`ed54809`), and `camera.provider@2.4-impl-mediatek.so` + `bluetooth.audio@2.0-impl-mediatek.so` (`55c520b`). Sideload was cancelled right after starting; tablet was left in TWRP with `pstore` cleared and `expdb` zeroed.
 - **Verified on tablet (`v39`/`v40`):** Booted cleanly to `QuickstepLauncher` (`Permissive`, `0` crashes), `mt6370` IRQ 18 fixed (`0` interrupts via `IRQ_TYPE_EDGE_FALLING`), `s2idle` sleeps cleanly for 61–65s (`11016000.i2c` `resume_noirq` fixed), and `mtk-flashlight` registered (`white:flash-1`).
 - **Identified `v42` fix (`s2idle` resume deadlock):** `logs/v40-sleep-pstore/` pinpointed the `dpm_noirq_resume_devices()` deadlock to `phy0` (`async=1`) / `rfkill0` (`async=0`) vs `CONNAC` in `dpm_list` (caused by `wiphy_register()` before `set_wiphy_dev()` in `gen4m/os/linux/gl_init.c`).
 - **Open / pending verification on `v41`+:** CONNSYS Wi-Fi stability with `axi.c` `ioremap()`, RX `CHECKSUM_NONE` TLS stability, Camera (`camerahalserver` `Number of camera devices: 0`) / Torch, WPA3-SAE, and Sensors (`devInitCheck : -19`).
@@ -50,7 +51,7 @@ Last updated: 2026-12-30
 1. **Vendor Tree**: `ikaris375/acer-t482l-vendor` (`lineage-23.0-mainline`, `55c520b` / `dfebbb3`) — **Done**
 2. **Source Sync**: `repo init` (`lineage-23.0`) + `local_manifests` + `repo sync -c -j16 --no-tags` in `/home/chosu/ikaris/rom` (`sync_20261227_012000`) — **Done**
 3. **Device Tree (`device/acer/t482l`)**: Ported to LOS 23.0 + Linux 6.5 (`ed54809`) — **Done**
-4. **Build & Validate**: `v41` `mka bacon -j150` (`rbe_auto`) succeeded (`DONE RC=0`, `951M`); on-device `v41` test + `v42` `s2idle` (`phy0`/`rfkill0`) fix — **Next**
+4. **Build and validate** — The December 30 v41 rebuild passed ZIP and checksum checks. Next, verify the local download, test v41 on the tablet and address the v42 Wi-Fi resume deadlock.
 
 ---
 
@@ -892,3 +893,16 @@ Last updated: 2026-12-30
       - Ready for `v42` fix: properly order `phy0`/`rfkill0` after `CONNAC` in `dpm_list` (via `device_move(..., DPM_ORDER_PARENT_BEFORE_DEV)` before `set_wiphy_dev()` / `dpm_list` ordering in `gl_init.c`).
     - `adb sideload` of `lineage-23.0-20261226-UNOFFICIAL-t482l-v41.zip` was **cancelled** right after starting per user request (`pstore` already cleared, `expdb` already zeroed; `v41` ZIP is verified and ready in `los_build/artifacts/`). Tablet left in TWRP.
   - **Workflow note:** User requested full server-side ROM build -> download locally -> flash (instead of local `boot.img`-only flashes).
+
+### 2026-12-30 — v41 baseline rebuild on gargeerai
+
+- Built `lineage_t482l` userdebug in `~/rom` with device 3e5a12e, vendor 01f4d46, kernel 0044f1744 and manifest 2a46cce. The v42 suspend/resume change remains pending.
+- The first full run stopped at 91% while building Image.gz. An empty file at `~/.cache/ccache` prevented ccache from creating its temporary directory. Backed up the file and created a real directory there after nsjail rejected a symlink.
+- Resumed incrementally with `rbe_auto "$HOME/rom"`, verified USE_RBE=1, then ran `breakfast t482l userdebug` and `mka bacon -j150`. The retry finished in 13m 39s with 1,868 remote executions and exit code 0. Logs and checksums are in `~/runs/t482l/20261230-153429-8UCy/`.
+- The ZIP passed `unzip -tq`. All three SHA-256 checks passed. GoFile reported the same size (996,345,010 bytes) and MD5 as the server ZIP. Local download, TWRP sideload and boot have not been confirmed.
+
+```text
+2a0f4104e751413913de4c3f310974bea8ff09d11f378b32ad34e6af7e0a1461  lineage-23.0-20261230-UNOFFICIAL-t482l.zip
+bf18fd5a072a5b12956daed28cd1f48f345829aeb9bea2c6de14843c92a7c5e3  boot.img
+2850f4176a629bf97e33a68520d5b4cd8ab8a5887b8ad56a0467b1850e65c491  vendor.img
+```
