@@ -6,7 +6,7 @@ Last updated: 2027-01-02
 
 ## Current bring-up state (2027-01-02)
 
-- **v43 building on `server3` (`PID 776999`, `USE_RBE=1`, `NINJA_REMOTE_NUM_JOBS=150`):** Includes `gen4m` Wi-Fi fixes (`gl_init.c` software TX/RX checksums + `gl_cfg80211.c` `Param_PowerModeCAM` disabling `MAX_PSP`), `imgsensor` camera sensor drivers (`ov8858_mipi_raw` + `gc2385_mipi_raw` from 4.9 BSP), and `mtk-pmic-keys.c` single-click `s2idle` wake fix (synthetic press before release when `info->irq` fires after `1.000s` `13000000.gpu genpd_resume_noirq`).
+- **v43 built, verified, and downloaded locally (`lineage-23.0-20270102-UNOFFICIAL-t482l-v43.zip`, SHA-256 `8a0e93f963fea1e0f43f8451c2266e46291da6c05b631b786e03301ee1630356`):** Ready for TWRP sideload and hardware validation. Includes `gen4m` Wi-Fi fixes (`gl_init.c` software TX/RX checksums + `gl_cfg80211.c` `Param_PowerModeCAM` disabling `MAX_PSP`), `imgsensor` camera sensor drivers (`ov8858_mipi_raw` + `gc2385_mipi_raw` from 4.9 BSP), and `mtk-pmic-keys.c` single-click `s2idle` wake fix.
 - **v42 verified on tablet (`lineage-23.0-20270101-UNOFFICIAL-t482l-v42.zip`, SHA-256 `462804689d40a71c8a487441bd8936e198db893379d4ff3290dbb735973d9ee7`):**
   - **`s2idle` Wi-Fi resume deadlock FIXED:** Slept and woke cleanly **18 times** (`suspend_stats/success = 18`, `CONNAC → phy0 → rfkill0`, `pm_noirq_all_done`, `pm_irqs_resumed`, `suspend exit`).
   - **Findings fixed in `v43`:** (1) Short-press Power (< 1s) missed wake because `13000000.gpu genpd_resume_noirq` took `1000.1 ms` before `mt6358-irq` unmasked; (2) Wi-Fi `ERR_SSL_BAD_RECORD_MAC_ALERT` + `60%` local AP loss / `472–1029 ms` RTT traced to `gl_init.c` `CSUM_OFFLOAD_EN_ALL` + `gl_cfg80211.c` `Param_PowerModeMAX_PSP`; (3) Camera `Number of camera devices: 0` traced to `ov8858_mipi_raw`/`gc2385_mipi_raw` stubbed with `acer_dummy_sensor_init`.
@@ -961,7 +961,13 @@ This matches the v40 stopping point. The trace supports a Wi-Fi dependency deadl
   - **Wi-Fi TLS & latency diagnosed:** `ERR_SSL_BAD_RECORD_MAC_ALERT` persisted during Google sign-in; gateway ping (`10.38.113.95`) showed `60%` packet loss and `472–1029 ms` RTT with `Power save: on` (`Param_PowerModeMAX_PSP` in `gl_cfg80211.c`), while `gl_init.c:3695` still enabled `CSUM_OFFLOAD_EN_ALL` + `NETIF_F_IP_CSUM | NETIF_F_IPV6_CSUM | NETIF_F_RXCSUM`.
   - **Camera & Torch diagnosed:** `/dev/camera-isp`, `/dev/flashlight`, and `/dev/kd_camera_hw` exist, but `imgsensor_sensor_list.c` stubbed `ov8858_mipi_raw` and `gc2385_mipi_raw` with `acer_dummy_sensor_init` (returning `1`) and the sensor drivers were missing from `drivers/misc/mediatek/imgsensor/src/common/v1/`.
   - **First-boot eMMC panic (`v42-freeze-pstore/pstore/console-ramoops-2`):** Recorded a one-off `PVR_K` `PollForValueKM` timeout (`678.95s`) followed by `mtk-msdc` `cmd_error=-110` (`679.4s`) and `EXT4-fs (mmcblk0p38)` panic (`857.0s`); did not recur after reboot.
-- **`v43` kernel fixes & incremental RBE build launched (`server3`, `PID 776999`, `build_v43_20270102`):**
-  - `drivers/input/keyboard/mtk-pmic-keys.c`: Emit synthetic press (`1` + `input_sync`) before release (`0`) when `info->irq_r > 0 && irq == info->irq && !pressed` so short Power clicks wake Android.
-  - `gen4m/os/linux/gl_init.c` + `gl_cfg80211.c`: Disabled `CSUM_OFFLOAD_EN_ALL` / `NETIF_F_*CSUM` and forced `Param_PowerModeCAM` in `mtk_cfg80211_set_power_mgmt()`.
-  - `drivers/misc/mediatek/imgsensor/`: Added `ov8858_mipi_raw` and `gc2385_mipi_raw` from 4.9 BSP (removed unused `mt-plat/mtk_boot.h` include in `ov8858mipiraw_Sensor.c`) and enabled both in `imgsensor/src/Makefile` and `imgsensor/src/mt6761/Makefile`.
+- **`v43` kernel fixes & RBE build (`server3`, `build_v43_20270102`):**
+  - Committed locally and pushed to GitHub (`kernel` `64cb2222e` / `a23ac4580`, `device` `3c8b92d` / `91a272e`), then synced cleanly on `server3`:
+    - `drivers/input/keyboard/mtk-pmic-keys.c`: Emit synthetic press (`1` + `input_sync`) before release (`0`) when `info->irq_r > 0 && irq == info->irq && !pressed` so short Power clicks wake Android.
+    - `gen4m/os/linux/gl_init.c` + `gl_cfg80211.c`: Disabled `CSUM_OFFLOAD_EN_ALL` / `NETIF_F_*CSUM` and forced `Param_PowerModeCAM` in `mtk_cfg80211_set_power_mgmt()`.
+    - `drivers/misc/mediatek/imgsensor/`: Added `ov8858_mipi_raw` and `gc2385_mipi_raw` from 4.9 BSP (removed `mt-plat/mtk_boot.h` / `boot_mode_t` dependency in `ov8858mipiraw_Sensor.c`) and enabled both in `imgsensor/src/Makefile` and `imgsensor/src/mt6761/Makefile`.
+  - **Build result (`2027-01-01T20:20:28Z`, `11m52s`, `RC=0`, `UNZIP_OK`):**
+    - `lineage-23.0-20270101-UNOFFICIAL-t482l.zip`: SHA-256 `8a0e93f963fea1e0f43f8451c2266e46291da6c05b631b786e03301ee1630356`
+    - `boot.img`: SHA-256 `958358d678fc715cab55bb74c0b0956e1b107fa78f1b42602767938d23c4e83b`
+    - `vendor.img`: SHA-256 `f79b5d0951be238c3883afdc98cebc5508ed7c4e5580cfeedd11a03e95e72d8b`
+  - **Downloaded & verified locally:** `los_build/artifacts/lineage-23.0-20270102-UNOFFICIAL-t482l-v43.zip` (`950M`, `unzip -tq` + SHA-256 verified). Ready for TWRP sideload and testing (short-click `s2idle` wake, Wi-Fi TLS/latency/reconnect, and Camera/Torch).
