@@ -1,12 +1,16 @@
 # LineageOS 23.0 (Android 16) + Linux 6.5 Build Log — Acer One 8 T4-82L (`t482l`)
 
-Last updated: 2026-12-30
+Last updated: 2027-01-02
 
 ---
 
-## Current bring-up state (2026-12-30)
+## Current bring-up state (2027-01-02)
 
-- **v42 built, download blocked** — The ROM passed server checks. The tester could not download the GoFile copy. Hardware validation is pending. See the v42 completion entry for the archive path and checksum.
+- **v43 building on `server3` (`PID 776999`, `USE_RBE=1`, `NINJA_REMOTE_NUM_JOBS=150`):** Includes `gen4m` Wi-Fi fixes (`gl_init.c` software TX/RX checksums + `gl_cfg80211.c` `Param_PowerModeCAM` disabling `MAX_PSP`), `imgsensor` camera sensor drivers (`ov8858_mipi_raw` + `gc2385_mipi_raw` from 4.9 BSP), and `mtk-pmic-keys.c` single-click `s2idle` wake fix (synthetic press before release when `info->irq` fires after `1.000s` `13000000.gpu genpd_resume_noirq`).
+- **v42 verified on tablet (`lineage-23.0-20270101-UNOFFICIAL-t482l-v42.zip`, SHA-256 `462804689d40a71c8a487441bd8936e198db893379d4ff3290dbb735973d9ee7`):**
+  - **`s2idle` Wi-Fi resume deadlock FIXED:** Slept and woke cleanly **18 times** (`suspend_stats/success = 18`, `CONNAC → phy0 → rfkill0`, `pm_noirq_all_done`, `pm_irqs_resumed`, `suspend exit`).
+  - **Findings fixed in `v43`:** (1) Short-press Power (< 1s) missed wake because `13000000.gpu genpd_resume_noirq` took `1000.1 ms` before `mt6358-irq` unmasked; (2) Wi-Fi `ERR_SSL_BAD_RECORD_MAC_ALERT` + `60%` local AP loss / `472–1029 ms` RTT traced to `gl_init.c` `CSUM_OFFLOAD_EN_ALL` + `gl_cfg80211.c` `Param_PowerModeMAX_PSP`; (3) Camera `Number of camera devices: 0` traced to `ov8858_mipi_raw`/`gc2385_mipi_raw` stubbed with `acer_dummy_sensor_init`.
+  - **One-off eMMC panic observed during first Setup Wizard run:** `PVR_K` `PollForValueKM` timeout (`678.95s`) followed by `mtk-msdc` `cmd_error=-110` (`679.4s`) and `EXT4-fs (mmcblk0p38)` kernel panic (`857.0s`); did not recur after reboot.
 - **Previous v41 rebuild** — The v41 rebuild completed at 2026-12-30 15:48:25 UTC. [Download lineage-23.0-20261230-UNOFFICIAL-t482l.zip](https://gofile.io/d/IAQClPSb) (951 MiB). SHA-256 `2a0f4104e751413913de4c3f310974bea8ff09d11f378b32ad34e6af7e0a1461`. The tablet reached Setup Wizard but failed to wake during setup. A forced reboot returned it to TWRP.
 - **Original server build (`v41`, `2026-12-26T22:49Z`):** [lineage-23.0-20261226-UNOFFICIAL-t482l-v41.zip](file:///run/media/ikaris/Workspace/acer-t482l/los_build/artifacts/lineage-23.0-20261226-UNOFFICIAL-t482l-v41.zip) (`951M`, SHA-256 `0163fdbbaa6b169f3944176e8451bd187cba2e08844abe8af36672b352237dbb`), verified in `los_build/artifacts/`. Includes `axi.c` `ioremap()` for CONNSYS PDMA rings (`f3ffda651`), `libcamera_metadata.vendor` + `bluetooth.audio@2.0` deps (`ed54809`), and `camera.provider@2.4-impl-mediatek.so` + `bluetooth.audio@2.0-impl-mediatek.so` (`55c520b`). Sideload was cancelled right after starting; tablet was left in TWRP with `pstore` cleared and `expdb` zeroed.
 - **Verified on tablet (`v39`/`v40`):** Booted cleanly to `QuickstepLauncher` (`Permissive`, `0` crashes), `mt6370` IRQ 18 fixed (`0` interrupts via `IRQ_TYPE_EDGE_FALLING`), `s2idle` sleeps cleanly for 61–65s (`11016000.i2c` `resume_noirq` fixed), and `mtk-flashlight` registered (`white:flash-1`).
@@ -942,3 +946,21 @@ This matches the v40 stopping point. The trace supports a Wi-Fi dependency deadl
 - The packaged and standalone boot images have different SHA-256 values and ramdisk sizes (1,827,976 and 1,828,060 bytes respectively). Both contain the exact 12,790,872-byte v42 kernel at offset 2048, SHA-256 `c9ee7b876090f7d411b67e7dd9163889da358d8e5e4cdc5559fdc95c213b76f0`. The archived v41 boot image contains a different kernel.
 - [GoFile upload](https://gofile.io/d/Ad9EvRfB) reported the same byte count and MD5 (`738a3c61660de856ea846fcd646f1a1f`) as the archive. The tester reported that the download failed. The landing page returned HTTP 200 from the server. File retrieval remains unverified and the cause is unknown.
 - Next, transfer the archived ZIP and verify its SHA-256 locally before TWRP sideload. No v42 flash or boot has been confirmed. Test repeated sleep and wake during setup, Wi-Fi reconnection and the PM completion markers listed above.
+
+### 2027-01-01 / 2027-01-02 — v42 clean build, on-device verification & v43 fixes
+
+- **Source sync & v42 full build on `server3` (`u5007448380@140.245.106.165:22`, `byobu` session `main`):**
+  - Synced `lineage-23.0` + `roomservice.xml` (`device/acer/t482l` `1d55888`, `vendor/acer/AcerOne8T482L` `01f4d46`, `kernel/acer/mt6761` `32e6f987f`) in `/home/u5007448380/rom` (`SYNC_DONE RC=0` at `2027-01-01T15:49:05Z`, `17m52s`).
+  - Built `lineage_t482l-userdebug` (`mka bacon -j150`, `USE_RBE=1`, `RBE_service=remote.buildbuddy.io:443`): completed at `2027-01-01T18:14:09Z` (`02:19:30`, `RC=0`, `100985 remote executions, 1 local fallback`, `UNZIP_OK`).
+  - `lineage-23.0-20270101-UNOFFICIAL-t482l.zip` (`951M`) SHA-256: `462804689d40a71c8a487441bd8936e198db893379d4ff3290dbb735973d9ee7`.
+  - Transferred via `scp` to `los_build/artifacts/lineage-23.0-20270101-UNOFFICIAL-t482l-v42.zip` (`unzip -tq` + SHA-256 verified), cleared `pstore` (`total 0`), zeroed `expdb` (`20 MiB`), sideloaded in TWRP (`RC=0`, `151s`), followed by `NikGapps-basic-arm64-16-20260222-signed`, Format Data, and reboot.
+- **`v42` on-device verification (`los_build/logs/v42-live/`, `v42-freeze-pstore/`):**
+  - **Boot & `s2idle` FIXED:** Booted to Setup Wizard and Launcher (`0` crashes, `mt6370` IRQ 18 `0` interrupts). Verified real `s2idle` sleep/wake **18 times** (`suspend_stats/success = 18`): `CONNAC` resumed before `phy0` and `rfkill0`, both `pm_noirq_sup: phy0` and `pm_noirq_sup: rfkill0` completed, followed by `pm_noirq_all_done`, `pm_irqs_resumed`, and `suspend exit`.
+  - **Short-press Power wake issue diagnosed (`dmesg_volup.txt`):** `13000000.gpu genpd_resume_noirq` takes `1000.123 ms` (`1.014s` total noirq resume) before `mt6358-irq` (`EINT144`) is unmasked. On a short press (`< 1s`), `mtk_pmic_keys_irq_handler_thread()` reads the live `deb_reg` after release and reports `pressed = 0` without a prior `1`, so Android ignores it (whereas long press `> 1s` wakes cleanly).
+  - **Wi-Fi TLS & latency diagnosed:** `ERR_SSL_BAD_RECORD_MAC_ALERT` persisted during Google sign-in; gateway ping (`10.38.113.95`) showed `60%` packet loss and `472–1029 ms` RTT with `Power save: on` (`Param_PowerModeMAX_PSP` in `gl_cfg80211.c`), while `gl_init.c:3695` still enabled `CSUM_OFFLOAD_EN_ALL` + `NETIF_F_IP_CSUM | NETIF_F_IPV6_CSUM | NETIF_F_RXCSUM`.
+  - **Camera & Torch diagnosed:** `/dev/camera-isp`, `/dev/flashlight`, and `/dev/kd_camera_hw` exist, but `imgsensor_sensor_list.c` stubbed `ov8858_mipi_raw` and `gc2385_mipi_raw` with `acer_dummy_sensor_init` (returning `1`) and the sensor drivers were missing from `drivers/misc/mediatek/imgsensor/src/common/v1/`.
+  - **First-boot eMMC panic (`v42-freeze-pstore/pstore/console-ramoops-2`):** Recorded a one-off `PVR_K` `PollForValueKM` timeout (`678.95s`) followed by `mtk-msdc` `cmd_error=-110` (`679.4s`) and `EXT4-fs (mmcblk0p38)` panic (`857.0s`); did not recur after reboot.
+- **`v43` kernel fixes & incremental RBE build launched (`server3`, `PID 776999`, `build_v43_20270102`):**
+  - `drivers/input/keyboard/mtk-pmic-keys.c`: Emit synthetic press (`1` + `input_sync`) before release (`0`) when `info->irq_r > 0 && irq == info->irq && !pressed` so short Power clicks wake Android.
+  - `gen4m/os/linux/gl_init.c` + `gl_cfg80211.c`: Disabled `CSUM_OFFLOAD_EN_ALL` / `NETIF_F_*CSUM` and forced `Param_PowerModeCAM` in `mtk_cfg80211_set_power_mgmt()`.
+  - `drivers/misc/mediatek/imgsensor/`: Added `ov8858_mipi_raw` and `gc2385_mipi_raw` from 4.9 BSP (removed unused `mt-plat/mtk_boot.h` include in `ov8858mipiraw_Sensor.c`) and enabled both in `imgsensor/src/Makefile` and `imgsensor/src/mt6761/Makefile`.
