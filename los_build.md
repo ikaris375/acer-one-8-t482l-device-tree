@@ -48,6 +48,7 @@ Last updated: 2027-01-02
 - **Working directory**: `/home/chosu/ikaris/rom` (logs under `/home/chosu/ikaris/runs/`)
 - **Resources**: 24 CPUs, 62 GiB RAM (55 GiB available), 94 GiB swap, 4.8 TB free on `/`
 - **Build rule**: **Always run `rbe_auto /home/chosu/ikaris/rom` (without `set -u`) and verify `USE_RBE=1` before `breakfast`/`mka`** (`jobs=150` via BuildBuddy RBE).
+- **Tree workflow rule**: **Never modify trees directly on the build server.** Always edit locally, update the respective `.md` files (`los_build.md`, `PORTING.md`, `VENDOR.md`), commit & push to GitHub, then `repo sync` and build on the server.
 
 ---
 
